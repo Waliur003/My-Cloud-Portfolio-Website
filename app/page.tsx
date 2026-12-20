@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import emailjs from "@emailjs/browser";
 import {
   siDocker,
@@ -987,7 +988,7 @@ const roadmap = [
 ];
 
 function Logo() {
-  return <a className="logo" href="#home" aria-label="Waliur R Sun — home"><span>W</span></a>;
+  return <a className="logo" href="#home" aria-label="Waliur R Sun — home">Waliur R Sun<span>.</span></a>;
 }
 
 function GithubIcon() {
@@ -1030,10 +1031,9 @@ function ResumeLink({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function SectionHeading({ kicker, title, text }: { kicker: string; title: string; text?: string }) {
+function SectionHeading({ title, text }: { title: string; text?: string }) {
   return (
     <div className="section-heading reveal">
-      <span className="kicker"><i />{kicker}</span>
       <h2>{title}</h2>
       {text && <p>{text}</p>}
     </div>
@@ -1139,14 +1139,6 @@ export default function Home() {
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("visible"));
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [filter]);
-
   function toggleTheme() {
     const nextTheme = theme === "dark" ? "light" : "dark";
     setTheme(nextTheme);
@@ -1185,7 +1177,6 @@ export default function Home() {
   return (
     <main>
       <a className="skip-link" href="#content">Skip to content</a>
-      <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <header className="site-header">
         <nav className="nav-shell" aria-label="Primary navigation">
           <Logo />
@@ -1214,11 +1205,12 @@ export default function Home() {
 
       <div id="content">
         <section className="hero frame" id="home">
-          <div className="hero-copy reveal visible">
-            <span className="availability"><i /> OPEN TO CLOUD & SECURITY OPPORTUNITIES</span>
-            <p className="hero-name">WALIUR R SUN</p>
-            <h1>Building secure,<br />scalable cloud<br /><em>infrastructure.</em></h1>
-            <p className="hero-role">Computer Science Student <span>/</span> Cloud Engineering & Cloud Security</p>
+          <div className="hero-copy">
+            <span className="availability"><i /> Open to cloud &amp; security opportunities</span>
+            <p className="hero-greeting">Hi, I’m</p>
+            <h1>Waliur R Sun</h1>
+            <p className="hero-role">Cloud Engineering &amp; Cloud Security</p>
+            <p className="hero-student">Computer Science student at CCNY</p>
             <p className="hero-intro">I design, automate, secure, monitor, and troubleshoot modern cloud infrastructure—with growing focus on the security of AI workloads.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#projects">View projects</a>
@@ -1233,16 +1225,14 @@ export default function Home() {
               <span>Based in New York</span>
             </div>
           </div>
+          <div className="hero-portrait">
+            <Image src="/profile.jpg" alt="Waliur R Sun" width={2160} height={2879} unoptimized loading="eager" fetchPriority="high" />
+          </div>
         </section>
 
         <section className="story section frame" id="about">
-          <div className="story-number">02</div>
-          <div className="story-copy reveal">
-            <span className="kicker"><i />ABOUT</span>
-            <h2>Engineering curiosity,<br /><em>secured by design.</em></h2>
-          </div>
+          <SectionHeading title="About Me" />
           <div className="story-body reveal">
-            <h3 className="about-me-title">About Me</h3>
             <p className="large-copy">My name is <strong>Waliur R Sun</strong>, and I’m a <strong>Computer Science student at The City College of New York (CCNY)</strong> focused on building my career in <strong>Cloud Engineering and Cloud Security</strong>.</p>
             <p>My interest is less about simply writing applications and more about understanding the infrastructure behind them — <strong>how systems are designed, deployed, automated, scaled, monitored, secured, and recovered when something goes wrong</strong>.</p>
             <p>I’ve built hands-on projects across <strong>AWS, Terraform, Linux, Docker, Kubernetes, Amazon EKS, serverless architectures, CI/CD, DevSecOps, IAM, networking, monitoring, and security automation</strong>. Through these projects, I’ve worked with architectures involving load balancing, private networking, Infrastructure as Code, event-driven systems, container orchestration, least-privilege access, zero-trust concepts, vulnerability scanning, automated incident response, and observability.</p>
@@ -1255,15 +1245,12 @@ export default function Home() {
             <p>I enjoy continuously building, experimenting, troubleshooting, and turning cloud concepts into working infrastructure.</p>
             <div className="principles">
               <div>
-                <span>01</span>
                 <div><b>Automate Repeatably</b><p>Build reproducible infrastructure through Terraform, CI/CD, and automation.</p></div>
               </div>
               <div>
-                <span>02</span>
                 <div><b>Secure by Design</b><p>Apply least privilege, defense in depth, isolation, encryption, and security controls from the beginning.</p></div>
               </div>
               <div>
-                <span>03</span>
                 <div><b>Observe Everything</b><p>Use logging, monitoring, metrics, alerting, and troubleshooting to understand how systems behave.</p></div>
               </div>
             </div>
@@ -1272,19 +1259,19 @@ export default function Home() {
 
         <section className="projects section" id="projects">
           <div className="section-inner">
-            <SectionHeading kicker="PROJECT PORTFOLIO / 24" title="Architecture with evidence." text="Cloud engineering, AI cloud engineering, and cloud security projects built to explore real-world patterns, failure boundaries, and defensible design decisions." />
+            <SectionHeading title="Projects" text="Hands-on cloud engineering, AI cloud engineering, and cloud security projects." />
             <div className="project-filters reveal" role="group" aria-label="Filter projects">
-              {filters.map((item) => <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}
+              {filters.map((item) => <button key={item} className={filter === item ? "active" : ""} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
             </div>
             <div className="project-grid">
               {visibleProjects.length === 0 && (
                 <div className="project-empty">No projects match this filter.</div>
               )}
-              {visibleProjects.map((project, index) => (
-                <article className={`project-card reveal ${project.featured ? "featured" : ""}`} key={project.title}>
-                  <div className="project-top"><span>{String(index + 1).padStart(2, "0")}</span><span className="project-category">{project.category}</span></div>
-                  <p className="project-eyebrow">{project.eyebrow}</p>
+              {visibleProjects.map((project) => (
+                <article className="project-card" key={project.title}>
+                  <div className="project-top"><span className="project-category">{project.category}</span></div>
                   <h3>{project.title}</h3>
+                  <p className="project-eyebrow">{project.eyebrow}</p>
                   <p className="project-summary">{project.summary}</p>
                   <div className="tech-list">{project.tech.slice(0, 5).map((item) => <span key={item}>{item}</span>)}</div>
                   <div className="project-actions">
@@ -1298,11 +1285,11 @@ export default function Home() {
         </section>
 
         <section className="skills section frame" id="skills">
-          <SectionHeading kicker="TECHNICAL SYSTEM / 04" title="Built across the cloud stack." text="Tools are grouped by the problems they help solve—not by arbitrary proficiency percentages." />
+          <SectionHeading title="Technical Skills" />
           <div className="skills-grid">
             {skillGroups.map((group) => (
               <article className={`skill-card reveal accent-${group.accent}`} key={group.title}>
-                <div className="skill-card-head"><span>◫</span><h3>{group.title}</h3></div>
+                <div className="skill-card-head"><h3>{group.title}</h3></div>
                 <div className="skill-badges">{group.items.map((item) => <span key={item}><SkillIcon name={item} />{item}</span>)}</div>
               </article>
             ))}
@@ -1312,22 +1299,19 @@ export default function Home() {
         <section className="frontier section" id="frontier">
           <div className="section-inner frontier-layout">
             <div className="frontier-copy reveal">
-              <span className="roadmap-label">UPCOMING / LEARNING ROADMAP</span>
-              <span className="kicker"><i />AI CLOUD SECURITY / 05</span>
-              <h2>AI Cloud Security—<br /><em>the next frontier.</em></h2>
+              <h2>AI Cloud Security Roadmap</h2>
               <p>I’m expanding from traditional cloud security toward protecting AI workloads: their identity, data paths, model access, dependencies, runtime behavior, and tool permissions.</p>
-              <div className="frontier-signal"><span>LEARNING VECTOR</span><i /><b>Cloud Security</b><i /><b>AI Systems</b></div>
             </div>
             <div className="roadmap-list">
-              {roadmap.map(([number, title, detail]) => (
-                <article className="roadmap-item reveal" key={title}><span>{number}</span><div><h3>{title}</h3><p>{detail}</p></div><b>UPCOMING</b></article>
+              {roadmap.map(([, title, detail]) => (
+                <article className="roadmap-item reveal" key={title}><div><h3>{title}</h3><p>{detail}</p></div><b>Upcoming</b></article>
               ))}
             </div>
           </div>
         </section>
 
         <section className="certifications section frame" id="certifications">
-          <SectionHeading kicker="VERIFIED LEARNING / 06" title="Credentials that reinforce the path." text="Cloud, infrastructure, cybersecurity, and operations credentials represented by their corresponding badge artwork." />
+          <SectionHeading title="Certifications" />
           <div className="cert-grid">
             {certifications.map(([name, issuer, status, color, badge, badgePage]) => (
               <article className={`cert-card reveal cert-${color}`} data-cert={name} key={name}>
@@ -1348,7 +1332,7 @@ export default function Home() {
 
         <section className="experience section" id="experience">
           <div className="section-inner split-section">
-            <SectionHeading kicker="EXPERIENCE / 07" title="Responsibility beyond the terminal." />
+            <SectionHeading title="Work Experience" />
             <div className="timeline">
               <article className="timeline-item reveal"><div className="timeline-date">FEB 2025 — PRESENT</div><div><span>Public Partnerships | PPL</span><h3>Home Health Aide</h3><p>Provide dependable, personalized support with careful attention to individual needs, clear communication, and professional responsibility.</p></div></article>
               <article className="timeline-item reveal"><div className="timeline-date">MAY 2023 — FEB 2025</div><div><span>Marks Home Care Agency · Jamaica, NY</span><h3>Home Health Aide</h3><p>Supported elderly individuals with daily care through consistent communication, patience, dependability, and respect.</p></div></article>
@@ -1357,29 +1341,27 @@ export default function Home() {
         </section>
 
         <section className="education section frame" id="education">
-          <span className="education-index">08</span>
-          <div className="education-main reveal"><span className="kicker"><i />EDUCATION</span><h2>The City College<br />of New York <em>(CCNY)</em></h2><p>Computer Science</p></div>
+          <div className="education-main reveal"><h2>Education</h2><h3>The City College of New York (CCNY)</h3><p>Computer Science</p></div>
           <div className="learning-path reveal">
-            <span>FOUNDATION</span>
-            {['Computer Science', 'Cloud Engineering', 'Infrastructure as Code', 'Kubernetes', 'DevSecOps', 'Cloud Security', 'AI Cloud Security'].map((item, index) => <div key={item}><i>{String(index + 1).padStart(2, '0')}</i><b>{item}</b></div>)}
+            <h3>Areas of study</h3>
+            {['Computer Science', 'Cloud Engineering', 'Infrastructure as Code', 'Kubernetes', 'DevSecOps', 'Cloud Security', 'AI Cloud Security'].map((item) => <div key={item}><b>{item}</b></div>)}
           </div>
         </section>
 
         <section className="github-section section" id="github">
           <div className="section-inner github-card reveal">
-            <div><span className="kicker"><i />ENGINEERING IN PUBLIC / 09</span><h2>Follow the work,<br /><em>not a stats widget.</em></h2><p>Repositories, architecture experiments, implementation notes, and the continued evolution of my cloud engineering and security practice.</p><a className="button button-primary" href={githubUrl} target="_blank" rel="noreferrer"><GithubIcon /> View GitHub profile ↗</a></div>
-            <div className="github-terminal" aria-label="GitHub profile preview"><div><i /><i /><i /><span><GithubIcon />github.com/Waliur003</span></div><pre><code><b>$</b> focus --current<br /><span>aws · terraform · kubernetes</span><br /><span>devsecops · cloud-security</span><br /><br /><b>$</b> principle --show<br /><span>build → secure → observe → improve</span><br /><br /><b>$</b> status<br /><em>learning in public_</em></code></pre></div>
+            <div><h2>GitHub</h2><p>Explore my repositories, architecture experiments, and implementation notes.</p></div>
+            <a className="button button-secondary" href={githubUrl} target="_blank" rel="noreferrer"><GithubIcon /> View GitHub profile ↗</a>
           </div>
         </section>
 
         <section className="resume-note frame" id="resume" aria-label="Resume">
-          <span>RESUME</span><p>View my current resume for a concise summary of my cloud engineering, cloud security, projects, skills, and certifications.</p>
+          <div><h2>Resume</h2><p>View my current resume for a summary of my projects, skills, and certifications.</p></div><ResumeLink />
         </section>
 
         <section className="contact section frame" id="contact">
           <div className="contact-copy reveal">
-            <span className="kicker"><i />CONTACT / 10</span>
-            <h2>Let’s build secure<br />cloud infrastructure.</h2>
+            <h2>Contact Me</h2>
             <p>Interested in cloud engineering, cloud support, DevOps, infrastructure, platform, or cloud security opportunities.</p>
             <div className="contact-links">
               <a className="contact-button" href={`mailto:${email}`} aria-label="Email Waliur R Sun">
@@ -1404,7 +1386,7 @@ export default function Home() {
       </div>
 
       <footer>
-        <div className="footer-inner"><Logo /><p>WALIUR R SUN · CLOUD ENGINEERING & CLOUD SECURITY</p><a href="#home">BACK TO TOP ↑</a></div>
+        <div className="footer-inner"><p>Waliur R Sun · Cloud Engineering &amp; Cloud Security</p><a href="#home">Back to top ↑</a></div>
       </footer>
 
       {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
