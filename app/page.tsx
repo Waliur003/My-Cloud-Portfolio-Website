@@ -127,6 +127,7 @@ type Project = {
   observability: string[];
   decisions: string[];
   lessons: string[];
+  estimates?: string[];
   github?: string;
   featured?: boolean;
 };
@@ -465,6 +466,82 @@ const projects: Project[] = [
     ],
     github: "https://github.com/Waliur003/aws-multi-az-alb-ec2-conversion-king",
     featured: true,
+  },
+  {
+    title: "Cloud Cost Calculator",
+    category: "Cloud Engineering",
+    tags: ["Cloud Engineering"],
+    eyebrow: "Cloud cost forecasting",
+    summary: "Built a serverless calculator to compare AWS compute, storage, and data transfer costs across regions. Lambda uses pricing data cached in DynamoDB. For a sample architecture, the estimated planning time drops from 1.5–2 hours in a spreadsheet to 10–15 minutes with saved scenarios.",
+    problem: "Teams need to compare costs before provisioning resources. Oversized instances, cross-zone traffic, and data transfer fees can push a deployment over budget even when the compute estimate looks reasonable.",
+    architecture: "A web form sends usage assumptions through Amazon API Gateway to a Python Lambda function. Lambda uses the AWS Price List API and regional rates cached in DynamoDB to calculate monthly costs. Users can save scenarios in DynamoDB and download reports from S3.",
+    tech: ["AWS Lambda", "Amazon API Gateway", "AWS Price List API", "Amazon DynamoDB", "Amazon S3", "Amazon EventBridge", "AWS IAM", "Python"],
+    decisions: [
+      "Used Lambda and API Gateway to avoid paying for an always-on web server between estimates.",
+      "Cached rates in DynamoDB with a time-to-live policy to reduce lookup time and limit calls to the pricing API.",
+      "Scheduled regional price updates with EventBridge so users can run calculations while rates refresh.",
+    ],
+    security: [
+      "Scoped the Lambda role to pricing lookups, DynamoDB item reads and writes, and S3 report uploads.",
+      "Blocked public access to the report bucket, enabled SSE-S3 encryption, and issued short-lived presigned download URLs.",
+      "Validated requests and throttled traffic at API Gateway.",
+    ],
+    reliability: [
+      "Used cached regional rates when the pricing API timed out or throttled requests.",
+      "Returned clear validation errors for negative quantities, unknown instance types, and unsupported regions.",
+    ],
+    observability: [
+      "Tracked calculation latency, cache hit rate, and 4xx and 5xx responses in CloudWatch.",
+      "Sent SNS alerts when a scheduled pricing update failed or ran longer than expected.",
+    ],
+    lessons: [
+      "The Price List API uses nested product records. Normalizing SKUs and region names before caching helps match each resource to the right rate.",
+      "NAT gateway processing, cross-zone traffic, and provisioned EBS IOPS need explicit usage assumptions to produce a meaningful estimate.",
+    ],
+    estimates: [
+      "A cached lookup could take 300–550 ms compared with 1.5–2.2 seconds for a live pricing request.",
+      "With daily price updates and light usage, hosting could cost $0.50–$2 per month compared with $15–$30 for a small EC2 instance.",
+      "Modeled costs could vary from actual spending by 5–10%, depending on the accuracy of traffic and usage inputs.",
+    ],
+    github: "https://github.com/Waliur003/aws-cloud-cost-intelligence-finops",
+  },
+  {
+    title: "Website Uptime Monitor",
+    category: "Cloud Engineering",
+    tags: ["Cloud Engineering"],
+    eyebrow: "Availability and latency monitoring",
+    summary: "Built a serverless monitor that checks website availability, response times, and TLS certificate expiry. EventBridge schedules Lambda checks, and SNS sends an alert when a site goes down or recovers. With checks every minute, estimated outage detection time is 1–2 minutes.",
+    problem: "Manual checks can leave outages undetected until a visitor reports them. A site can also return a successful response while getting slower or approaching certificate expiry.",
+    architecture: "EventBridge triggers a Python Lambda function to run HTTP and HTTPS checks. Lambda reads endpoint settings and saves each result in DynamoDB, publishes status and latency metrics to CloudWatch, and sends outage and recovery notifications through SNS.",
+    tech: ["AWS Lambda", "Amazon EventBridge", "Amazon DynamoDB", "Amazon SNS", "Amazon CloudWatch", "AWS IAM", "Amazon SQS", "Python"],
+    decisions: [
+      "Scheduled Lambda checks with EventBridge to avoid maintaining a dedicated polling server.",
+      "Stored settings and the last known status in DynamoDB so operators can add or pause endpoints without redeploying code.",
+      "Compared each confirmed result with the prior state to send one outage alert and one recovery alert per incident.",
+    ],
+    security: [
+      "Limited the monitoring role to reading and updating endpoint records, publishing CloudWatch metrics, and sending SNS notifications.",
+      "Verified TLS certificates and validated target URLs to reduce the risk of requests reaching internal metadata services.",
+      "Kept optional API tokens and webhook secrets in encrypted Parameter Store entries or AWS Secrets Manager.",
+    ],
+    reliability: [
+      "Retried a failed probe 2–3 times before marking a site down to filter out brief network interruptions.",
+      "Routed failed Lambda invocations to an SQS dead-letter queue for investigation.",
+    ],
+    observability: [
+      "Displayed uptime percentage, 95th-percentile response time, and days until certificate expiry on CloudWatch dashboards.",
+      "Included the endpoint, HTTP status, latency, and UTC timestamp in SNS email and SMS alerts.",
+    ],
+    lessons: [
+      "Reporting DNS errors, TLS handshake timeouts, and HTTP 503 responses separately helps identify where a check failed.",
+      "Configurable timeouts per endpoint help prevent slow cold starts from triggering outage alerts.",
+    ],
+    estimates: [
+      "For 5–15 endpoints checked every 1–5 minutes, operating costs could run $1–$3 per month.",
+      "Retries and state tracking could reduce false alerts by 60–75% compared with notifying on every failed check.",
+      "A typical probe could take 150–800 ms depending on the endpoint and AWS region. Certificate warnings could give operators 14–30 days to renew.",
+    ],
+    github: "https://github.com/Waliur003/aws-serverless-uptime-latency-monitor",
   },
   {
     title: "Serverless GenAI API with Amazon Bedrock",
@@ -966,7 +1043,9 @@ const skillGroups = [
 
 const certifications = [
   ["AWS Certified Solutions Architect – Associate", "Amazon Web Services", "Certified", "orange", "https://i.postimg.cc/CLTLFHHq/image-(5).png", "https://www.credly.com/badges/5b63cc2f-2108-4fa7-ba09-71ef62847cda/linked_in_profile"],
+  ["AWS Certified Developer – Associate", "Amazon Web Services", "Certified", "blue", "/aws-certified-developer-associate.png", "https://www.credly.com/badges/aa542a05-c654-4b78-b4e1-d08968f8674e/linked_in_profile"],
   ["AWS Certified Cloud Practitioner", "Amazon Web Services", "Certified", "orange", "https://i.postimg.cc/8PHfF0Cb/image.png", "https://www.credly.com/badges/9923be96-f023-4c02-996c-b031133c63e8/linked_in_profile"],
+  ["AWS Certified AI Practitioner", "Amazon Web Services", "Certified", "orange", "/aws-certified-ai-practitioner.png", "https://www.credly.com/badges/541e9525-0d4a-425f-9593-3b5962b5fcfd/linked_in_profile"],
   ["HashiCorp Certified: Terraform Associate", "HashiCorp", "Certified", "violet", "https://i.postimg.cc/cJ8Jc9dY/blob.png", "https://www.credly.com/badges/e545ba3f-e8b1-4c75-a22c-47f0870a8189/linked_in_profile"],
   ["Certificate of Cloud Security Knowledge (CCSK) v5", "Cloud Security Alliance", "Certified", "blue", "https://i.postimg.cc/YCv2pnGZ/image-(1).png", "https://www.credly.com/badges/88c609d9-1635-4d7b-a30c-a76908824017/linked_in_profile"],
   ["CompTIA Security+", "CompTIA", "Certified", "red", "https://i.postimg.cc/L6Z02j4r/blob-(1).png", "https://www.credly.com/badges/45baae79-3f9d-48e5-80f7-0da91291290a/linked_in_profile"],
@@ -1099,6 +1178,13 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             <ul>{section.items.map((item) => <li key={item}>{item}</li>)}</ul>
           </section>
         ))}
+
+        {project.estimates && (
+          <section className="modal-section">
+            <h3>Illustrative estimates</h3>
+            <ul>{project.estimates.map((estimate) => <li key={estimate}>{estimate}</li>)}</ul>
+          </section>
+        )}
 
         <section className="modal-section modal-stack">
           <h3>Technology stack</h3>
